@@ -1,0 +1,357 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f8f7f2;
+  --surface: #FFFFFF;
+  --surface-soft: #f0f1f4;
+  --surface-danger: #FFF1F2;
+  --border: #111111;
+  --text: #111111;
+  --text-muted: #4b5563;
+  --text-inverse: #FFFFFF;
+  --hero-bg: #0A0A0A;
+  --hero-text: #FFFFFF;
+  --hero-text-muted: rgba(255, 255, 255, 0.74);
+  --dot-color: #0A0A0A;
+  --accent: #FFE500;
+  --accent-2: #00FF88;
+  --accent-3: #FF3B3B;
+  --accent-4: #7C3AED;
+  --accent-5: #FF6B00;
+  --shadow-color: rgba(17, 17, 17, 1);
+  --shadow: 4px 4px 0px var(--shadow-color);
+  --shadow-lg: 8px 8px 0px var(--shadow-color);
+  --shadow-sm: 2px 2px 0px var(--shadow-color);
+  --radius: 0px;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'Space Grotesk', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --transition: all 0.18s ease;
+}
+
+[data-theme='dark'] {
+  --bg: #0e1525;
+  --surface: #182235;
+  --surface-soft: #243348;
+  --surface-danger: #3a1d24;
+  --border: #FFFFFF;
+  --text: #f8fafc;
+  --text-muted: #c4d0e0;
+  --text-inverse: #0A0A0A;
+  --hero-bg: #FFFFFF;
+  --hero-text: #0A0A0A;
+  --hero-text-muted: rgba(10, 10, 10, 0.8);
+  --dot-color: #FFFFFF;
+  --accent: #FDE047;
+  --accent-2: #4ADE80;
+  --accent-3: #F87171;
+  --accent-4: #A78BFA;
+  --accent-5: #FB923C;
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --shadow: 4px 4px 0px #FFFFFF;
+  --shadow-lg: 8px 8px 0px #FFFFFF;
+  --shadow-sm: 2px 2px 0px #FFFFFF;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.45;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Neo-Brutalist Components ─ */
+.nb-card {
+  background: var(--surface);
+  border: 3px solid var(--border);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  transition: var(--transition);
+}
+.nb-card:hover {
+  box-shadow: var(--shadow);
+  transform: none;
+}
+.nb-card-flat {
+  background: var(--surface);
+  border: 3px solid var(--border);
+}
+.nb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 3px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: none;
+  background: var(--surface);
+  color: var(--text);
+  white-space: nowrap;
+}
+.nb-btn:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+.nb-btn:active {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+.nb-btn-primary {
+  background: var(--accent);
+  color: #0A0A0A;
+}
+.nb-btn-green {
+  background: var(--accent-2);
+  color: #0A0A0A;
+}
+.nb-btn-red {
+  background: var(--accent-3);
+  color: #fff;
+}
+.nb-btn-dark {
+  background: var(--border);
+  color: var(--bg);
+}
+
+.nb-input {
+  width: 100%;
+  padding: 12px 16px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  border: 3px solid var(--border);
+  background: var(--surface);
+  outline: none;
+  color: var(--text);
+  transition: var(--transition);
+}
+.nb-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.9;
+}
+.nb-input:focus {
+  box-shadow: var(--shadow-sm);
+  background: var(--surface-soft);
+}
+
+.nb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  border: 2px solid var(--border);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ─── Layout ─ */
+.sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  border-right: 4px solid var(--border);
+  flex-shrink: 0;
+  z-index: 50;
+}
+.sidebar-logo {
+  padding: 32px 24px;
+  border-bottom: 3px solid var(--border);
+  background: var(--accent);
+  color: #0A0A0A;
+}
+.sidebar-nav {
+  flex: 1;
+  padding: 24px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  color: var(--text);
+  text-decoration: none;
+  border: 2px solid transparent;
+}
+.nav-item:hover {
+  background: var(--surface-soft);
+  border-color: var(--border);
+  box-shadow: none;
+  transform: none;
+}
+.nav-item.active {
+  background: var(--accent);
+  border-color: var(--border);
+  box-shadow: none;
+  color: #0A0A0A;
+}
+
+.main-content {
+  flex: 1;
+  min-height: 100vh;
+  overflow: auto;
+  background: var(--bg);
+}
+
+/* ─── Pixel Art Dot Pattern ─ */
+.dot-pattern {
+  position: relative;
+  isolation: isolate;
+}
+.dot-pattern::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, currentColor 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.1;
+  pointer-events: none;
+  z-index: 0;
+}
+.dot-pattern > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Animations ─ */
+.animate-in {
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-accent {
+  0%, 100% { background-color: var(--accent); }
+  50% { background-color: var(--accent-2); }
+}
+
+.pulse-accent { animation: pulse-accent 2s infinite; }
+
+/* ─── Custom Responsive Helpers ─ */
+@media (max-width: 1024px) {
+  .sidebar { width: 80px; }
+  .sidebar-logo span { display: none; }
+  .nav-item span { display: none; }
+  .nav-item { justify-content: center; padding: 16px; }
+}
+
+/* ─── Dark Mode Toggle ─ */
+.theme-toggle {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 100;
+  transition: var(--transition);
+}
+.theme-toggle:hover {
+  transform: none;
+  box-shadow: var(--shadow);
+}
+
+/* ─── Table grid ─ */
+.table-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+}
+.table-cell {
+  aspect-ratio: 1;
+  border: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.1s;
+  position: relative;
+  background: var(--surface);
+}
+.table-cell:hover {
+  box-shadow: var(--shadow-sm);
+  transform: none;
+}
+.table-cell.free { background: #F0FFF4; }
+.table-cell.active { background: #FFFBEB; }
+.table-cell.billed { background: #FFF1F2; }
+
+/* ─── KDS Board ─ */
+.kds-column {
+  min-width: 280px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.kds-header {
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--border);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ─── Animations ─ */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-border {
+  0%, 100% { border-color: var(--accent-3); }
+  50% { border-color: transparent; }
+}
+.animate-in { animation: fadeIn 0.25s ease both; }
+.pulse-border { animation: pulse-border 1.5s ease infinite; }
+
+/* ─── Scrollbar ─ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); }
+
+/* ─── Typography ─ */
+.font-display { font-family: var(--font-display); }
+.font-mono { font-family: var(--font-mono); }
+
+/* ─── React Hot Toast override ─ */
+.react-hot-toast { font-family: var(--font-body) !important; }
