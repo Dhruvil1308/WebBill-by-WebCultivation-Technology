@@ -3,11 +3,12 @@ import { useState, useEffect, useCallback } from 'react'
 import { useApp } from '@/context/AppContext'
 import { customerService } from '@/services/customerService'
 import PageHeader from '@/components/layout/PageHeader'
+import Loading from '@/components/ui/Loading'
 import { Users, Phone, Trophy, IndianRupee, TrendingUp } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 
 export default function CustomersPage() {
-  const { restaurant } = useApp()
+  const { restaurant, loading: appLoading } = useApp()
   const [customers, setCustomers] = useState([])
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
@@ -19,11 +20,24 @@ export default function CustomersPage() {
 
   useEffect(() => { load() }, [load])
 
+  if (appLoading) {
+    return (
+      <div>
+        <PageHeader title="CUSTOMERS / CRM" subtitle="Preparing customer workspace" />
+        <div className="content-wrap">
+          <div className="nb-card" style={{ padding: '20px' }}>
+            <Loading message="Loading customer profiles..." />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (!restaurant?.id) {
     return (
       <div>
-        <PageHeader title="CUSTOMERS / CRM" subtitle="Restaurant setup is loading" />
-        <div style={{ padding: '24px 32px' }}>
+        <PageHeader title="CUSTOMERS / CRM" subtitle="Restaurant setup in progress" />
+        <div className="content-wrap">
           <div className="nb-card" style={{ padding: '20px' }}>
             <p style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
               CRM data is unavailable until restaurant context loads.

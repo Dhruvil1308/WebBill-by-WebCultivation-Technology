@@ -6,11 +6,12 @@ import { orderService } from '@/services/orderService'
 import { billingService } from '@/services/billingService'
 import PageHeader from '@/components/layout/PageHeader'
 import Modal from '@/components/ui/Modal'
+import Loading from '@/components/ui/Loading'
 import toast from 'react-hot-toast'
 import { Receipt, MessageCircle, CreditCard, Banknote, Smartphone, Percent } from 'lucide-react'
 
 export default function BillingPage() {
-  const { restaurant } = useApp()
+  const { restaurant, loading: appLoading } = useApp()
   const [activeTables, setActiveTables] = useState([])
   const [selectedTable, setSelectedTable] = useState(null)
   const [orderData, setOrderData] = useState(null)
@@ -40,14 +41,27 @@ export default function BillingPage() {
     loadData()
   }, [loadData])
 
+  if (appLoading) {
+    return (
+      <div>
+        <PageHeader title="BILLING COUNTER" subtitle="Preparing billing workspace" />
+        <div className="content-wrap">
+          <div className="nb-card" style={{ padding: '20px' }}>
+            <Loading message="Loading active tables and bills..." />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (!restaurant?.id) {
     return (
       <div>
-        <PageHeader title="BILLING COUNTER" subtitle="Restaurant setup is loading" />
-        <div style={{ padding: '24px 32px' }}>
+        <PageHeader title="BILLING COUNTER" subtitle="Restaurant setup in progress" />
+        <div className="content-wrap">
           <div className="nb-card" style={{ padding: '20px' }}>
             <p style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
-              Billing is unavailable until restaurant context loads. Refresh once or sign in again.
+              Billing is unavailable until restaurant context finishes syncing.
             </p>
           </div>
         </div>

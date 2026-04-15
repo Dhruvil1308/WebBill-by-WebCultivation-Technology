@@ -4,11 +4,12 @@ import { useApp } from '@/context/AppContext'
 import { inventoryService } from '@/services/inventoryService'
 import PageHeader from '@/components/layout/PageHeader'
 import Modal from '@/components/ui/Modal'
+import Loading from '@/components/ui/Loading'
 import toast from 'react-hot-toast'
 import { Plus, AlertTriangle, Pencil, Trash2 } from 'lucide-react'
 
 export default function InventoryPage() {
-  const { restaurant } = useApp()
+  const { restaurant, loading: appLoading } = useApp()
   const [items, setItems] = useState([])
   const [modal, setModal] = useState(false)
   const [editItem, setEditItem] = useState(null)
@@ -23,14 +24,27 @@ export default function InventoryPage() {
 
   useEffect(() => { load() }, [load])
 
+  if (appLoading) {
+    return (
+      <div>
+        <PageHeader title="INVENTORY" subtitle="Preparing stock workspace" />
+        <div className="content-wrap">
+          <div className="nb-card" style={{ padding: '20px' }}>
+            <Loading message="Loading inventory items..." />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (!restaurant?.id) {
     return (
       <div>
-        <PageHeader title="INVENTORY" subtitle="Restaurant setup is loading" />
-        <div style={{ padding: '24px 32px' }}>
+        <PageHeader title="INVENTORY" subtitle="Restaurant setup in progress" />
+        <div className="content-wrap">
           <div className="nb-card" style={{ padding: '20px' }}>
             <p style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
-              Inventory CRUD requires restaurant context. Refresh once, then retry.
+              Inventory operations are available as soon as restaurant context finishes syncing.
             </p>
           </div>
         </div>

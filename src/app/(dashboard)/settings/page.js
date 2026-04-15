@@ -3,11 +3,12 @@ import { useState, useEffect } from 'react'
 import { useApp } from '@/context/AppContext'
 import { supabase } from '@/services/supabase'
 import PageHeader from '@/components/layout/PageHeader'
+import Loading from '@/components/ui/Loading'
 import toast from 'react-hot-toast'
 import { Save, Building2, User } from 'lucide-react'
 
 export default function SettingsPage() {
-  const { restaurant, profile, setRestaurant } = useApp()
+  const { restaurant, profile, setRestaurant, loading: appLoading } = useApp()
   const [form, setForm] = useState({ name: '', address: '', phone: '', gst_number: '' })
   const [saving, setSaving] = useState(false)
 
@@ -24,6 +25,34 @@ export default function SettingsPage() {
       setRestaurant(data)
       toast.success('Settings saved!')
     } catch (err) { toast.error(err.message) } finally { setSaving(false) }
+  }
+
+  if (appLoading) {
+    return (
+      <div>
+        <PageHeader title="SETTINGS" subtitle="Preparing configuration" />
+        <div className="content-wrap" style={{ maxWidth: '600px' }}>
+          <div className="nb-card" style={{ padding: '20px' }}>
+            <Loading message="Loading restaurant settings..." />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!restaurant?.id) {
+    return (
+      <div>
+        <PageHeader title="SETTINGS" subtitle="Restaurant setup in progress" />
+        <div className="content-wrap" style={{ maxWidth: '600px' }}>
+          <div className="nb-card" style={{ padding: '20px' }}>
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              Restaurant settings will appear once setup finishes syncing.
+            </p>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (

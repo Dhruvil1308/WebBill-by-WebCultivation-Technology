@@ -19,8 +19,8 @@ export default function RootLayout({ children }) {
         <AppProvider>
           {children}
           <Toaster position="top-right" toastOptions={{
-            style: { border: '2px solid #0A0A0A', borderRadius: 0, fontFamily: 'Space Grotesk', boxShadow: '4px 4px 0 #0A0A0A' },
-            success: { iconTheme: { primary: '#00FF88', secondary: '#0A0A0A' } },
+            style: { border: '1px solid rgba(28, 28, 28, 0.2)', borderRadius: 12, fontFamily: 'Montserrat, sans-serif', boxShadow: 'none' },
+            success: { iconTheme: { primary: '#00E676', secondary: '#1C1C1C' } },
           }} />
         </AppProvider>
       </body>

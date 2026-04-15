@@ -39,17 +39,17 @@ export default function RegisterPage() {
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', padding: '40px 20px' }}>
       <div style={{ width: '100%', maxWidth: '480px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '32px' }}>
-          <div style={{ background: 'var(--border)', padding: '8px 12px', display: 'inline-flex' }}>
-            <Zap size={18} color="var(--accent)" fill="var(--accent)" />
+          <div style={{ background: 'var(--accent-2)', padding: '8px 12px', display: 'inline-flex', borderRadius: '10px' }}>
+            <Zap size={18} color="white" fill="white" />
           </div>
-          <span style={{ fontFamily: 'var(--font-display)', fontSize: '26px', letterSpacing: '0.08em' }}>WEBBILL</span>
+          <span style={{ fontFamily: 'var(--font-display)', fontSize: '26px', letterSpacing: '0.01em', fontWeight: 800 }}>WEBBILL</span>
         </div>
 
         <div className="nb-card" style={{ padding: '32px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', padding: '12px 16px', background: 'var(--accent)', border: '2px solid var(--border)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', padding: '12px 16px', background: 'color-mix(in srgb, var(--accent) 24%, white)', border: '1px solid rgba(28, 28, 28, 0.18)', borderRadius: '12px' }}>
             <ChefHat size={20} />
             <div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', letterSpacing: '0.04em' }}>SETUP YOUR RESTAURANT</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', letterSpacing: '0.01em', fontWeight: 800 }}>Setup your restaurant</div>
               <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>10 tables + sample menu auto-created</div>
             </div>
           </div>
@@ -71,7 +71,7 @@ export default function RegisterPage() {
 
         <p style={{ textAlign: 'center', marginTop: '20px', fontSize: '13px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
           Already registered?{' '}
-          <Link href="/login" style={{ color: 'var(--text)', fontWeight: 700, borderBottom: '2px solid var(--accent)' }}>Sign in</Link>
+          <Link href="/login" style={{ color: 'var(--accent-2)', fontWeight: 700, textDecoration: 'none' }}>Sign in</Link>
         </p>
       </div>
     </div>

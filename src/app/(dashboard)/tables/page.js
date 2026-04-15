@@ -8,11 +8,12 @@ import { menuService } from '@/services/menuService'
 import { supabase } from '@/services/supabase'
 import PageHeader from '@/components/layout/PageHeader'
 import Modal from '@/components/ui/Modal'
+import Loading from '@/components/ui/Loading'
 import toast from 'react-hot-toast'
-import { Plus, Users, ShoppingCart, Send, Minus, Search } from 'lucide-react'
+import { Plus, Users, ShoppingCart, Send, Minus, Search, MapPin, Timer, UtensilsCrossed } from 'lucide-react'
 
 export default function TablesPage() {
-  const { restaurant, profile } = useApp()
+  const { restaurant, profile, loading: appLoading } = useApp()
   const [tables, setTables] = useState([])
   const [selectedTable, setSelectedTable] = useState(null)
   const [menuItems, setMenuItems] = useState([])
@@ -23,6 +24,7 @@ export default function TablesPage() {
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [search, setSearch] = useState('')
+  const [activeSection, setActiveSection] = useState('all')
 
   const loadData = useCallback(async () => {
     if (!restaurant?.id) return
@@ -47,14 +49,27 @@ export default function TablesPage() {
     return () => supabase.removeChannel(sub)
   }, [restaurant?.id, loadData])
 
+  if (appLoading) {
+    return (
+      <div>
+        <PageHeader title="FLOOR MANAGEMENT" subtitle="Preparing your restaurant floor map" />
+        <div className="content-wrap">
+          <div className="nb-card" style={{ padding: '32px' }}>
+            <Loading message="Loading tables and menu data..." />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (!restaurant?.id) {
     return (
       <div>
-        <PageHeader title="FLOOR MANAGEMENT" subtitle="Restaurant setup is loading" />
-        <div style={{ padding: '24px 32px' }}>
-          <div className="nb-card" style={{ padding: '20px' }}>
-            <p style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
-              Restaurant context is not available yet. Refresh once, then retry table operations.
+        <PageHeader title="FLOOR MANAGEMENT" subtitle="Restaurant setup in progress" />
+        <div className="content-wrap">
+          <div className="nb-card" style={{ padding: '32px' }}>
+            <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#6B6B6B', fontWeight: 500 }}>
+              Restaurant context is not available yet. We are still syncing your profile and restaurant details.
             </p>
           </div>
         </div>
@@ -110,10 +125,32 @@ export default function TablesPage() {
   )
 
   const statusColors = { 
-    free: 'var(--accent-2)', 
-    active: 'var(--accent)', 
-    billed: 'var(--accent-3)' 
+    free: '#F7FFF4', 
+    active: '#F5F1FF', 
+    billed: '#FFF0F4' 
   }
+
+  const sectionDistanceLookup = {
+    patio: '36m from kitchen',
+    terrace: '44m from kitchen',
+    family: '26m from kitchen',
+    private: '31m from kitchen',
+    main: '18m from kitchen',
+    bar: '22m from kitchen',
+    default: '24m from kitchen',
+  }
+
+  const groupedTables = tables.reduce((acc, table) => {
+    const section = (table.section || 'Main Hall').trim()
+    if (!acc[section]) acc[section] = []
+    acc[section].push(table)
+    return acc
+  }, {})
+
+  const sectionNames = Object.keys(groupedTables).sort((a, b) => a.localeCompare(b))
+  const visibleSections = activeSection === 'all'
+    ? sectionNames
+    : sectionNames.filter(section => section === activeSection)
 
   const container = {
     hidden: { opacity: 0 },
@@ -124,7 +161,7 @@ export default function TablesPage() {
     <div style={{ paddingBottom: '40px' }}>
       <PageHeader
         title="FLOOR MANAGEMENT"
-        subtitle={`${tables.filter(t => t.status === 'active').length} tables occupied · ${tables.filter(t => t.status === 'free').length} available`}
+        subtitle={`${tables.filter(t => t.status === 'active').length} occupied · ${tables.filter(t => t.status === 'free').length} available · ${tables.length} total`}
         action={
           <div style={{ display: 'flex', gap: '8px' }}>
             {['FREE', 'ACTIVE', 'BILLED'].map((label) => (
@@ -137,51 +174,100 @@ export default function TablesPage() {
         }
       />
       
-      <div style={{ padding: '24px 32px' }}>
+      <div className="content-wrap">
+        <div className="nb-card" style={{ padding: '14px 16px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <UtensilsCrossed size={16} />
+            <div>
+              <div style={{ fontWeight: 700, fontSize: '14px' }}>Dining Floor Zones</div>
+              <div className="table-distance">Tap a zone to focus service routing and reduce run time</div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <button className={`nb-btn ${activeSection === 'all' ? 'nb-btn-dark' : ''}`} style={{ padding: '8px 12px', fontSize: '12px' }} onClick={() => setActiveSection('all')}>
+              All zones
+            </button>
+            {sectionNames.map(section => (
+              <button
+                key={section}
+                className={`nb-btn ${activeSection === section ? 'nb-btn-dark' : ''}`}
+                style={{ padding: '8px 12px', fontSize: '12px' }}
+                onClick={() => setActiveSection(section)}
+              >
+                {section}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {loading ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px' }}>
             {[1,2,3,4,5,6,7,8].map(i => <div key={i} className="nb-card" style={{ height: '140px', background: 'var(--surface)', opacity: 0.5, animation: 'pulse 2s infinite' }} />)}
           </div>
         ) : (
-          <motion.div 
-            variants={container}
-            initial="hidden"
-            animate="show"
-            className="table-grid"
-          >
-            {tables.map(table => (
-              <motion.div 
-                variants={{ hidden: { opacity: 0, scale: 0.9 }, show: { opacity: 1, scale: 1 } }}
-                key={table.id} 
-                className={`table-cell ${table.status}`}
-                onClick={() => table.status !== 'billed' && openTable(table)}
-                style={{ 
-                  background: table.status === 'free' ? 'var(--surface)' : statusColors[table.status],
-                  borderStyle: table.status === 'free' ? 'dashed' : 'solid',
-                  cursor: table.status === 'billed' ? 'not-allowed' : 'pointer',
-                  padding: '20px'
-                }}
-              >
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: '42px', letterSpacing: '0.04em', lineHeight: 1 }}>
-                  {table.table_number}
-                </div>
-                <div style={{ fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginTop: '4px', letterSpacing: '0.05em' }}>
-                  {table.status}
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontFamily: 'var(--font-mono)', marginTop: '12px', opacity: 0.8 }}>
-                  <Users size={12} /> {table.capacity} SEATS
-                </div>
-                {table.section && (
-                  <div className="nb-badge" style={{ position: 'absolute', top: '8px', right: '8px', fontSize: '10px', background: 'var(--border)', color: 'var(--bg)', border: 'none' }}>
-                    {table.section}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            {visibleSections.map(section => {
+              const sectionTables = groupedTables[section] || []
+              const activeCount = sectionTables.filter(table => table.status === 'active').length
+              const normalizedSection = section.toLowerCase()
+              const distance = sectionDistanceLookup[normalizedSection] || sectionDistanceLookup.default
+
+              return (
+                <div key={section} className="nb-card" style={{ padding: '16px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', gap: '10px', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span className="table-zone-chip">
+                        <MapPin size={12} /> {section}
+                      </span>
+                      <span className="table-distance">
+                        <Timer size={11} style={{ marginRight: '4px' }} /> {distance}
+                      </span>
+                    </div>
+                    <span className="nb-badge" style={{ background: 'color-mix(in srgb, var(--accent-2) 20%, white)' }}>
+                      {activeCount}/{sectionTables.length} occupied
+                    </span>
                   </div>
-                )}
-                {table.status === 'active' && (
-                  <div className="pulse-border" style={{ position: 'absolute', inset: -2, border: '3px solid var(--accent-3)', zIndex: -1 }} />
-                )}
-              </motion.div>
-            ))}
-          </motion.div>
+
+                  <motion.div
+                    variants={container}
+                    initial="hidden"
+                    animate="show"
+                    className="table-grid"
+                  >
+                    {sectionTables.map(table => (
+                      <motion.div
+                        variants={{ hidden: { opacity: 0, scale: 0.96 }, show: { opacity: 1, scale: 1 } }}
+                        key={table.id}
+                        className={`table-cell ${table.status}`}
+                        onClick={() => table.status !== 'billed' && openTable(table)}
+                        style={{
+                          background: statusColors[table.status],
+                          cursor: table.status === 'billed' ? 'not-allowed' : 'pointer',
+                          padding: '14px'
+                        }}
+                      >
+                        <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                          <div style={{ fontFamily: 'var(--font-display)', fontSize: '26px', letterSpacing: '0.01em', fontWeight: 800 }}>
+                            Table {table.table_number}
+                          </div>
+                          <span className="nb-badge" style={{ background: table.status === 'free' ? 'color-mix(in srgb, var(--accent) 24%, white)' : table.status === 'active' ? 'color-mix(in srgb, var(--accent-2) 20%, white)' : 'color-mix(in srgb, var(--accent-3) 22%, white)', color: 'var(--text)' }}>
+                            {table.status}
+                          </span>
+                        </div>
+
+                        <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>
+                            <Users size={12} /> {table.capacity} seats
+                          </div>
+                          <div className="table-distance">Tap to take order</div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </motion.div>
+                </div>
+              )
+            })}
+          </div>
         )}
       </div>
 

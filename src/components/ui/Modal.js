@@ -21,10 +21,10 @@ export default function Modal({ open, onClose, title, children, width = '480px' 
         onClick={e => e.stopPropagation()}>
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '16px 20px', borderBottom: '2px solid var(--border)',
-          background: 'var(--accent)',
+          padding: '16px 20px', borderBottom: '1px solid rgba(28, 28, 28, 0.14)',
+          background: 'color-mix(in srgb, var(--accent) 20%, white)',
         }}>
-          <span style={{ fontFamily: 'var(--font-display)', fontSize: '20px', letterSpacing: '0.04em' }}>{title}</span>
+          <span style={{ fontFamily: 'var(--font-display)', fontSize: '20px', letterSpacing: '0.01em', fontWeight: 800 }}>{title}</span>
           <button onClick={onClose} className="nb-btn" style={{ padding: '4px 8px' }}><X size={16} /></button>
         </div>
         <div style={{ padding: '20px' }}>{children}</div>

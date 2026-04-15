@@ -4,11 +4,12 @@ import { useApp } from '@/context/AppContext'
 import { menuService } from '@/services/menuService'
 import PageHeader from '@/components/layout/PageHeader'
 import Modal from '@/components/ui/Modal'
+import Loading from '@/components/ui/Loading'
 import toast from 'react-hot-toast'
 import { Plus, Toggle, Pencil, Trash2, Eye, EyeOff } from 'lucide-react'
 
 export default function MenuPage() {
-  const { restaurant } = useApp()
+  const { restaurant, loading: appLoading } = useApp()
   const [items, setItems] = useState([])
   const [categories, setCategories] = useState([])
   const [activeCategory, setActiveCategory] = useState(null)
@@ -29,14 +30,27 @@ export default function MenuPage() {
     load()
   }, [load])
 
+  if (appLoading) {
+    return (
+      <div>
+        <PageHeader title="MENU MANAGEMENT" subtitle="Preparing menu workspace" />
+        <div className="content-wrap">
+          <div className="nb-card" style={{ padding: '20px' }}>
+            <Loading message="Loading menu and categories..." />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (!restaurant?.id) {
     return (
       <div>
-        <PageHeader title="MENU MANAGEMENT" subtitle="Restaurant setup is loading" />
-        <div style={{ padding: '24px 32px' }}>
+        <PageHeader title="MENU MANAGEMENT" subtitle="Restaurant setup in progress" />
+        <div className="content-wrap">
           <div className="nb-card" style={{ padding: '20px' }}>
             <p style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
-              Menu CRUD requires restaurant context. Refresh once, then retry.
+              Menu operations are available as soon as restaurant context finishes syncing.
             </p>
           </div>
         </div>
